@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="alternate" type="application/rss+xml" title="When 5% isn&#x27;t one in twenty — RSS" href="https://sekaiser.github.io/rss.xml">
+  <link rel="icon" href="https://sekaiser.github.io/static/favicon.svg?v=d722fec0e0cca8eb" type="image/svg+xml">
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/vendor.css?v=cf6814bed6634e0a" type="text/css" media="screen" />
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/notebook.css?v=907812ef7ea64298">
+  
+  
+  
+  <script src="https://sekaiser.github.io/static/js/study.js?v=3c6b343b76951dec" defer></script>
+  <script src="https://sekaiser.github.io/static/js/article-actions.js?v=3ca208a3da6800e4" defer></script>
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/article.css?v=21e7265fa1ae9d59">
+  
+
+  
+    <link rel="stylesheet" href="https://sekaiser.github.io/static/css/picker-samples.css?v=a3e8c8b342a57d4d">
+    <script src="https://sekaiser.github.io/static/js/picker-samples.js?v=d7cd7eeac8e89758" defer></script>
+  
+
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=bb466751a39b8182">
+  <script src="https://sekaiser.github.io/static/js/main.js?v=7ffe88eb20e1b177"></script>
+
+  
+  
+
+
+
+
+  
+  
+  
+
+<title>When 5% isn&#x27;t one in twenty | Sebastian Kaiser</title>
+<meta name="description" content="A 5% canary can miss every alarm. I follow the first twenty routing decisions to see when smooth weighted round-robin helps and where its guarantee ends.">
+<meta property="og:title" content="When 5% isn&#x27;t one in twenty | Sebastian Kaiser">
+<meta property="og:description" content="A 5% canary can miss every alarm. I follow the first twenty routing decisions to see when smooth weighted round-robin helps and where its guarantee ends.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sebastian Kaiser — engineering notebook">
+
+  
+  
+  
+  
+  
+  
+  <link rel="canonical" href="https://sekaiser.github.io/notes/when-five-percent-isnt-one-in-twenty.html">
+  <meta property="og:url" content="https:&#x2F;&#x2F;sekaiser.github.io&#x2F;notes&#x2F;when-five-percent-isnt-one-in-twenty.html">
+
+
+
+
+  
+  
+    
+  
+  
+    
+    
+    
+    
+    
+  
+
+
+  <meta property="og:image" content="https://sekaiser.github.io/attachments/d5d23ca623bbd5d5f068d60d1a4c154fc642f7b8d04e2e5bdadf1d85fbc65c54/canary-dial.webp?v=d5d23ca623bbd5d5">
+  <meta property="og:image:type" content="image&#x2F;webp">
+  <meta property="og:image:width" content="1152">
+  <meta property="og:image:height" content="768">
+  <meta property="og:image:alt" content="A yellow canary perches on a rotary dial and looks down at its orange pointer.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://sekaiser.github.io/attachments/d5d23ca623bbd5d5f068d60d1a4c154fc642f7b8d04e2e5bdadf1d85fbc65c54/canary-dial.webp?v=d5d23ca623bbd5d5">
+  <meta name="twitter:image:alt" content="A yellow canary perches on a rotary dial and looks down at its orange pointer.">
+
+
+
+  <meta property="article:published_time" content="2026-12-19">
+  
+
+
+
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="root" class="site-shell">
+        
+<header class="study-masthead">
+  <a class="study-signature" href="https://sekaiser.github.io/">
+    <span class="study-bookmark" aria-hidden="true">sk.</span>
+    <span class="study-identity"><span class="study-name">Sebastian <em>Kaiser</em></span><small>A personal engineering notebook</small></span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="https://sekaiser.github.io/notes.html" aria-current="true">Notes</a>
+    <a href="https://sekaiser.github.io/feed.html">Reading</a>
+    <a href="https://sekaiser.github.io/about.html">About</a>
+    <a href="https://sekaiser.github.io/search.html">Search</a>
+  </nav>
+</header>
+
+
+
+        <main id="main" tabindex="-1">
+           
+
+          
+<article class="study-page">
+  <header class="study-opening">
+    <p class="study-context"><a href="https://sekaiser.github.io/notes.html"><span aria-hidden="true">←</span>The notebook</a></p>
+    <div class="study-heading">
+      <div class="study-title">
+        <h1>
+  
+    When 5% isn&#x27;t one in twenty
+  
+</h1>
+        <nav class="study-topics" aria-label="Article topics">
+
+
+<a class="paper-tag" data-tag="algorithms" data-tag-color="27" href="https://sekaiser.github.io/tags/algorithms.html"><span>algorithms</span></a>
+
+
+
+<a class="paper-tag" data-tag="distributed-systems" data-tag-color="49" href="https://sekaiser.github.io/tags/distributed-systems.html"><span>distributed-systems</span></a>
+
+
+
+<a class="paper-tag" data-tag="load-balancing" data-tag-color="11" href="https://sekaiser.github.io/tags/load-balancing.html"><span>load-balancing</span></a>
+
+
+
+<a class="paper-tag" data-tag="system-design" data-tag-color="17" href="https://sekaiser.github.io/tags/system-design.html"><span>system-design</span></a>
+</nav>
+      </div>
+      <div class="study-metadata">
+
+<p class="publication-metadata">
+  <time datetime="2026-12-19">19 Dec 2026</time>
+  <span class="article-reading-time" aria-label="Estimated reading time: 7 minutes" title="Estimated at 220 words per minute, excluding code listings.">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+    7 min
+  </span>
+  
+  
+</p>
+
+</div>
+      <figure class="study-illustration">
+
+  
+    
+  
+  <img src="https://sekaiser.github.io/attachments/d5d23ca623bbd5d5f068d60d1a4c154fc642f7b8d04e2e5bdadf1d85fbc65c54/canary-dial.webp?v=d5d23ca623bbd5d5" alt="A yellow canary perches on a rotary dial and looks down at its orange pointer." width="1152" height="768" decoding="async">
+
+</figure>
+      
+
+<div class="article-utilities" data-article-url="https:&#x2F;&#x2F;sekaiser.github.io&#x2F;notes&#x2F;when-five-percent-isnt-one-in-twenty.html">
+  <nav class="article-sharing" aria-label="Share this article">
+  <a class="article-share-link" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fwhen%2Dfive%2Dpercent%2Disnt%2Done%2Din%2Dtwenty%2Ehtml" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn" aria-label="Share on LinkedIn (opens in a new tab)">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM7.119 20.452H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0Z"/>
+    </svg>
+  </a>
+    <a class="article-share-link" href="https://x.com/intent/tweet?url=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fwhen%2Dfive%2Dpercent%2Disnt%2Done%2Din%2Dtwenty%2Ehtml&amp;text=When%205%25%20isn%27t%20one%20in%20twenty" target="_blank" rel="noopener noreferrer" title="Share on X" aria-label="Share on X (opens in a new tab)">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+    </a>
+    <a class="article-share-link" href="mailto:?subject=When%205%25%20isn%27t%20one%20in%20twenty&amp;body=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fwhen%2Dfive%2Dpercent%2Disnt%2Done%2Din%2Dtwenty%2Ehtml" title="Share by email" aria-label="Share by email">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx=".5"/><path d="m3 5 9 8 9-8M3 19l6-6m12 6-6-6"/></svg>
+    </a>
+    <button class="article-share-link article-copy-link" type="button" hidden title="Copy link" aria-label="Copy article link">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 13 4-4m-6 5-1.5 1.5a3.54 3.54 0 0 0 5 5L16 17a3.54 3.54 0 0 0 0-5m0-2 1.5-1.5a3.54 3.54 0 0 0-5-5L8 7a3.54 3.54 0 0 0 0 5"/></svg>
+    </button>
+  </nav>
+  <span class="article-action-status" role="status" aria-live="polite"></span>
+</div>
+
+
+    </div>
+  </header>
+  <div class="study-layout">
+    <aside class="study-margin" aria-label="Article navigation and reading notes">
+      <div class="study-margin-content">
+        <details class="study-contents" hidden>
+          <summary>On this page</summary>
+          <nav aria-label="On this page"></nav>
+        </details>
+        
+      </div>
+    </aside>
+    <div class="document-body study-prose"><div class="frontmatter">
+<div class="abstract">
+<p>Recently I encountered an interesting yet familiar problem. We wanted to split requests between two services that exposed the same API. The primary would handle 95% of requests and the canary 5%. We also wanted to adjust the split without restarting the dispatchers.</p>
+<p>Suppose each request carries a batch of alarms. We enable the canary and watch the next twenty batches go to the primary. Have we misconfigured the dispatcher?</p>
+</div>
+<div class="ox-hugo-toc toc">
+<div class="heading">Table of Contents</div>
+<ul>
+<li><a href="#the-eleventh-batch">Why the eleventh batch?</a></li>
+<li><a href="#spacing">How much smoother is it?</a></li>
+<li><a href="#implement-the-picker">Who gets the third batch?</a></li>
+<li><a href="#dispatcher-scope">Whose twentieth request?</a></li>
+<li><a href="#routing-decisions">How I'd route alarm batches</a></li>
+</ul>
+</div>
+<!--endtoc-->
+</div>
+<p>With weighted random routing, I'd expect to see that fairly often. Each dispatcher chooses a destination independently for every batch. Give the canary a 5% chance on each attempt and the average wait for its first batch is twenty attempts.</p>
+<p>The chance of picking the primary twenty times in a row is 0.95²⁰, or <strong>35.85%</strong>. Even with everything working as intended, we'd still be waiting about a third of the time. It takes 59 independent attempts for the chance of having picked the canary at least once to exceed 95%.</p>
+<p>If you've solved <a href="https://leetcode.com/problems/random-pick-with-weight/description/" target="_blank" rel="noopener">LeetCode 528, Random Pick with Weight</a>, you might reach for prefix sums and binary search. That works for the random split. On a quiet stream of alarm batches, I'd like to tell the operator <em>which</em> batch will go to the canary. What would you keep between calls to <code>pick()</code>?</p>
+<h2><a href="#the-eleventh-batch" aria-hidden="true" class="anchor" id="the-eleventh-batch"></a>Why the eleventh batch?</h2>
+<p>The simplest schedule I could use sends nineteen batches to the primary and the twentieth to the canary. Then it repeats. With smooth weighted round-robin, the canary can get its first turn nine batches earlier.</p>
+<div class="notebook-diagram">
+<p><a id="figure--canary-schedule"></a></p>
+<figure><img style="max-width:100%;" src="https://sekaiser.github.io/attachments/31b9406bccb6debf5412541cc4c0882846e8bd65cf52f084bd1c0332629dc8af/canary-schedule.png?v=31b9406bccb6debf" alt="The random example selects the canary on attempts 22 and 23. The grouped schedule selects it on 20 and 40. Smooth weighted round-robin selects it on 11 and 31."><figcaption><span class="figure-number">Figure 1: </span>Forty decisions at one dispatcher. The random row illustrates one possible sequence, with consecutive canary picks on attempts 22 and 23. All three rows end with the same count.</figcaption></figure>
+<div class="diagram-actions">
+<p><a href="https://sekaiser.github.io/attachments/c46bd426a4a56da9375c58d598e97be7675d4954c0be3e63e046365bbe732d8a/canary-schedule.gif?v=c46bd426a4a56da9">Play the 40 decisions</a> · <a href="https://sekaiser.github.io/attachments/31b9406bccb6debf5412541cc4c0882846e8bd65cf52f084bd1c0332629dc8af/canary-schedule.png?v=31b9406bccb6debf">Open the full-size figure</a></p>
+</div>
+</div>
+<p>Each destination starts with zero credit. Before each decision I add 95 to the primary's credit (<code>P</code>) and 5 to the canary's (<code>C</code>). The higher score wins, with ties going to the primary. I then subtract the sum of the weights, 100, from the winner's score.</p>
+<p>Here are the scores just before a few of those decisions.</p>
+<table>
+<tr>
+<th>Turn</th>
+<th>P</th>
+<th>C</th>
+<th>Pick</th>
+</tr>
+<tr>
+<td>1</td>
+<td>95</td>
+<td>5</td>
+<td>P</td>
+</tr>
+<tr>
+<td>9</td>
+<td>55</td>
+<td>45</td>
+<td>P</td>
+</tr>
+<tr>
+<td>10</td>
+<td>50</td>
+<td>50</td>
+<td>P</td>
+</tr>
+<tr>
+<td>11</td>
+<td>45</td>
+<td>55</td>
+<td>C</td>
+</tr>
+<tr>
+<td>12</td>
+<td>140</td>
+<td>-40</td>
+<td>P</td>
+</tr>
+<tr>
+<td>20</td>
+<td>100</td>
+<td>0</td>
+<td>P</td>
+</tr>
+</table>
+<p>After ten attempts the canary has earned half a turn and used none. The primary won the tie, leaving the scores at −50 and 50.</p>
+<p>On attempt 11 the canary wins with 55, spends 100 and ends up at −45. Where does that negative score come from? Its share of eleven batches is 0.55 of a batch. We've already sent it one.</p>
+<p>After attempt 20 both scores are zero again. With fixed weights and both services eligible, the canary gets attempts 11, 31, 51 and so on. Let the canary win ties and the first pick moves to attempt 10.</p>
+<p>The <a href="https://github.com/nginx/nginx/blob/release-1.28.0/src/http/ngx_http_upstream_round_robin.c#L651-L790" target="_blank" rel="noopener">NGINX upstream implementation</a> uses this calculation with effective weights. It also checks which peers are available and can reduce a peer's weight after failures.</p>
+<h2><a href="#spacing" aria-hidden="true" class="anchor" id="spacing"></a>How much smoother is it?</h2>
+<p>At 95/5, the two round-robin schedules in the figure put exactly nineteen picks for the primary between canary picks. I could reproduce the smooth schedule with a counter starting in the right place.</p>
+<p>Change the split to 60/40. For every five batches, three go to the primary and two to the canary.</p>
+<figure class="code-listing" id="code-017d8c24cf6dc06d"><figcaption class="code-toolbar"><span class="code-language">Text</span><span class="code-actions"><a href="#code-017d8c24cf6dc06d" aria-label="Link to code listing">Link</a><button type="button" class="code-copy" hidden>Copy</button></span><span class="code-status" role="status"></span></figcaption><div class="code-content"><div class="code-gutter" aria-label="Code line links"><div class="code-line-reference" style="--line-offset:0"><a id="code-017d8c24cf6dc06d-L1" href="#code-017d8c24cf6dc06d-L1" aria-label="Link to line 1" data-line="1"></a></div><div class="code-line-reference" style="--line-offset:1"><a id="code-017d8c24cf6dc06d-L2" href="#code-017d8c24cf6dc06d-L2" aria-label="Link to line 2" data-line="2"></a></div></div><pre tabindex="0" aria-label="Code listing"><code class="language-text"><span style="color:#323232;">Grouped   PPPCC PPPCC
+</span><span style="color:#323232;">Smooth    PCPCP PCPCP
+</span></code></pre></div></figure>
+<p>The grouped schedule sends two consecutive batches to the canary, then sends it nothing for three turns. The smooth schedule puts one or two batches for the primary between successive canary picks. The same credit calculation handles both splits.</p>
+<h2><a href="#implement-the-picker" aria-hidden="true" class="anchor" id="implement-the-picker"></a>Who gets the third batch?</h2>
+<p>Try implementing <code>Picker(weights)</code> for any fixed, nonempty list of positive integer weights. Each call to <code>pick()</code> returns the zero-based index of the destination with the highest score after adding the weights. The lowest index wins ties. Can you do it without building a schedule as long as the sum of the weights?</p>
+<p>Start with <code>[5, 1, 1]</code>. Destination 0 gets the first two batches. Predict the next five, then run the example in your preferred language. Each program exits silently if all seven picks match.</p>
+<p>In Go and Rust, assume the total weight and all intermediate scores fit in a signed 64-bit integer.</p>
+<div class="picker-samples">
+<nav aria-label="Example language">
+<a href="#picker-rust">rust</a> | <a href="#picker-go">golang</a> | <a href="#picker-python">python</a>
+</nav>
+<div id="picker-rust" class="picker-version">
+<figure class="code-listing" id="code-b08e419400f4d433"><figcaption class="code-toolbar"><span class="code-language">rust</span><span class="code-actions"><a href="#code-b08e419400f4d433" aria-label="Link to code listing">Link</a><button type="button" class="code-copy" hidden>Copy</button></span><span class="code-status" role="status"></span></figcaption><div class="code-content"><div class="code-gutter" aria-label="Code line links"><div class="code-line-reference" style="--line-offset:0"><a id="code-b08e419400f4d433-L1" href="#code-b08e419400f4d433-L1" aria-label="Link to line 1" data-line="1"></a></div><div class="code-line-reference" style="--line-offset:1"><a id="code-b08e419400f4d433-L2" href="#code-b08e419400f4d433-L2" aria-label="Link to line 2" data-line="2"></a></div><div class="code-line-reference" style="--line-offset:2"><a id="code-b08e419400f4d433-L3" href="#code-b08e419400f4d433-L3" aria-label="Link to line 3" data-line="3"></a></div><div class="code-line-reference" style="--line-offset:3"><a id="code-b08e419400f4d433-L4" href="#code-b08e419400f4d433-L4" aria-label="Link to line 4" data-line="4"></a></div><div class="code-line-reference" style="--line-offset:4"><a id="code-b08e419400f4d433-L5" href="#code-b08e419400f4d433-L5" aria-label="Link to line 5" data-line="5"></a></div><div class="code-line-reference" style="--line-offset:5"><a id="code-b08e419400f4d433-L6" href="#code-b08e419400f4d433-L6" aria-label="Link to line 6" data-line="6"></a></div><div class="code-line-reference" style="--line-offset:6"><a id="code-b08e419400f4d433-L7" href="#code-b08e419400f4d433-L7" aria-label="Link to line 7" data-line="7"></a></div><div class="code-line-reference" style="--line-offset:7"><a id="code-b08e419400f4d433-L8" href="#code-b08e419400f4d433-L8" aria-label="Link to line 8" data-line="8"></a></div><div class="code-line-reference" style="--line-offset:8"><a id="code-b08e419400f4d433-L9" href="#code-b08e419400f4d433-L9" aria-label="Link to line 9" data-line="9"></a></div><div class="code-line-reference" style="--line-offset:9"><a id="code-b08e419400f4d433-L10" href="#code-b08e419400f4d433-L10" aria-label="Link to line 10" data-line="10"></a></div><div class="code-line-reference" style="--line-offset:10"><a id="code-b08e419400f4d433-L11" href="#code-b08e419400f4d433-L11" aria-label="Link to line 11" data-line="11"></a></div><div class="code-line-reference" style="--line-offset:11"><a id="code-b08e419400f4d433-L12" href="#code-b08e419400f4d433-L12" aria-label="Link to line 12" data-line="12"></a></div><div class="code-line-reference" style="--line-offset:12"><a id="code-b08e419400f4d433-L13" href="#code-b08e419400f4d433-L13" aria-label="Link to line 13" data-line="13"></a></div><div class="code-line-reference" style="--line-offset:13"><a id="code-b08e419400f4d433-L14" href="#code-b08e419400f4d433-L14" aria-label="Link to line 14" data-line="14"></a></div><div class="code-line-reference" style="--line-offset:14"><a id="code-b08e419400f4d433-L15" href="#code-b08e419400f4d433-L15" aria-label="Link to line 15" data-line="15"></a></div><div class="code-line-reference" style="--line-offset:15"><a id="code-b08e419400f4d433-L16" href="#code-b08e419400f4d433-L16" aria-label="Link to line 16" data-line="16"></a></div><div class="code-line-reference" style="--line-offset:16"><a id="code-b08e419400f4d433-L17" href="#code-b08e419400f4d433-L17" aria-label="Link to line 17" data-line="17"></a></div><div class="code-line-reference" style="--line-offset:17"><a id="code-b08e419400f4d433-L18" href="#code-b08e419400f4d433-L18" aria-label="Link to line 18" data-line="18"></a></div><div class="code-line-reference" style="--line-offset:18"><a id="code-b08e419400f4d433-L19" href="#code-b08e419400f4d433-L19" aria-label="Link to line 19" data-line="19"></a></div><div class="code-line-reference" style="--line-offset:19"><a id="code-b08e419400f4d433-L20" href="#code-b08e419400f4d433-L20" aria-label="Link to line 20" data-line="20"></a></div><div class="code-line-reference" style="--line-offset:20"><a id="code-b08e419400f4d433-L21" href="#code-b08e419400f4d433-L21" aria-label="Link to line 21" data-line="21"></a></div><div class="code-line-reference" style="--line-offset:21"><a id="code-b08e419400f4d433-L22" href="#code-b08e419400f4d433-L22" aria-label="Link to line 22" data-line="22"></a></div><div class="code-line-reference" style="--line-offset:22"><a id="code-b08e419400f4d433-L23" href="#code-b08e419400f4d433-L23" aria-label="Link to line 23" data-line="23"></a></div><div class="code-line-reference" style="--line-offset:23"><a id="code-b08e419400f4d433-L24" href="#code-b08e419400f4d433-L24" aria-label="Link to line 24" data-line="24"></a></div><div class="code-line-reference" style="--line-offset:24"><a id="code-b08e419400f4d433-L25" href="#code-b08e419400f4d433-L25" aria-label="Link to line 25" data-line="25"></a></div><div class="code-line-reference" style="--line-offset:25"><a id="code-b08e419400f4d433-L26" href="#code-b08e419400f4d433-L26" aria-label="Link to line 26" data-line="26"></a></div><div class="code-line-reference" style="--line-offset:26"><a id="code-b08e419400f4d433-L27" href="#code-b08e419400f4d433-L27" aria-label="Link to line 27" data-line="27"></a></div><div class="code-line-reference" style="--line-offset:27"><a id="code-b08e419400f4d433-L28" href="#code-b08e419400f4d433-L28" aria-label="Link to line 28" data-line="28"></a></div><div class="code-line-reference" style="--line-offset:28"><a id="code-b08e419400f4d433-L29" href="#code-b08e419400f4d433-L29" aria-label="Link to line 29" data-line="29"></a></div><div class="code-line-reference" style="--line-offset:29"><a id="code-b08e419400f4d433-L30" href="#code-b08e419400f4d433-L30" aria-label="Link to line 30" data-line="30"></a></div><div class="code-line-reference" style="--line-offset:30"><a id="code-b08e419400f4d433-L31" href="#code-b08e419400f4d433-L31" aria-label="Link to line 31" data-line="31"></a></div><div class="code-line-reference" style="--line-offset:31"><a id="code-b08e419400f4d433-L32" href="#code-b08e419400f4d433-L32" aria-label="Link to line 32" data-line="32"></a></div><div class="code-line-reference" style="--line-offset:32"><a id="code-b08e419400f4d433-L33" href="#code-b08e419400f4d433-L33" aria-label="Link to line 33" data-line="33"></a></div><div class="code-line-reference" style="--line-offset:33"><a id="code-b08e419400f4d433-L34" href="#code-b08e419400f4d433-L34" aria-label="Link to line 34" data-line="34"></a></div></div><pre tabindex="0" aria-label="Code listing"><code class="language-rust"><span style="font-weight:bold;color:#a71d5d;">struct </span><span style="color:#323232;">Picker {
+</span><span style="color:#323232;">    weights: Vec&lt;</span><span style="font-weight:bold;color:#a71d5d;">i64</span><span style="color:#323232;">&gt;,
+</span><span style="color:#323232;">    credit: Vec&lt;</span><span style="font-weight:bold;color:#a71d5d;">i64</span><span style="color:#323232;">&gt;,
+</span><span style="color:#323232;">    total: </span><span style="font-weight:bold;color:#a71d5d;">i64</span><span style="color:#323232;">,
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">impl </span><span style="color:#323232;">Picker {
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#a71d5d;">fn </span><span style="font-weight:bold;color:#795da3;">new</span><span style="color:#323232;">(weights: Vec&lt;</span><span style="font-weight:bold;color:#a71d5d;">i64</span><span style="color:#323232;">&gt;) -&gt; </span><span style="font-weight:bold;color:#a71d5d;">Self </span><span style="color:#323232;">{
+</span><span style="color:#323232;">        </span><span style="font-weight:bold;color:#a71d5d;">Self </span><span style="color:#323232;">{
+</span><span style="color:#323232;">            total: weights.</span><span style="color:#62a35c;">iter</span><span style="color:#323232;">().</span><span style="color:#62a35c;">sum</span><span style="color:#323232;">(),
+</span><span style="color:#323232;">            credit: vec![</span><span style="color:#0086b3;">0</span><span style="color:#323232;">; weights.</span><span style="color:#62a35c;">len</span><span style="color:#323232;">()],
+</span><span style="color:#323232;">            weights,
+</span><span style="color:#323232;">        }
+</span><span style="color:#323232;">    }
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#a71d5d;">fn </span><span style="font-weight:bold;color:#795da3;">pick</span><span style="color:#323232;">(</span><span style="font-weight:bold;color:#a71d5d;">&amp;mut </span><span style="color:#323232;">self) -&gt; </span><span style="font-weight:bold;color:#a71d5d;">usize </span><span style="color:#323232;">{
+</span><span style="color:#323232;">        </span><span style="font-weight:bold;color:#a71d5d;">let mut</span><span style="color:#323232;"> best </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#0086b3;">0</span><span style="color:#323232;">;
+</span><span style="color:#323232;">        </span><span style="font-weight:bold;color:#a71d5d;">for </span><span style="color:#323232;">(i, </span><span style="font-weight:bold;color:#a71d5d;">&amp;</span><span style="color:#323232;">weight) </span><span style="font-weight:bold;color:#a71d5d;">in </span><span style="color:#323232;">self.weights.</span><span style="color:#62a35c;">iter</span><span style="color:#323232;">().</span><span style="color:#62a35c;">enumerate</span><span style="color:#323232;">() {
+</span><span style="color:#323232;">            self.credit[i] </span><span style="font-weight:bold;color:#a71d5d;">+=</span><span style="color:#323232;"> weight;
+</span><span style="color:#323232;">            </span><span style="font-weight:bold;color:#a71d5d;">if </span><span style="color:#323232;">self.credit[i] </span><span style="font-weight:bold;color:#a71d5d;">&gt; </span><span style="color:#323232;">self.credit[best] {
+</span><span style="color:#323232;">                best </span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#323232;"> i;
+</span><span style="color:#323232;">            }
+</span><span style="color:#323232;">        }
+</span><span style="color:#323232;">        self.credit[best] </span><span style="font-weight:bold;color:#a71d5d;">-= </span><span style="color:#323232;">self.total;
+</span><span style="color:#323232;">        best
+</span><span style="color:#323232;">    }
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">fn </span><span style="font-weight:bold;color:#795da3;">main</span><span style="color:#323232;">() {
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#a71d5d;">let mut</span><span style="color:#323232;"> p </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#323232;">Picker::new(vec![</span><span style="color:#0086b3;">5</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">]);
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#a71d5d;">for</span><span style="color:#323232;"> want </span><span style="font-weight:bold;color:#a71d5d;">in </span><span style="color:#323232;">[</span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">2</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">] {
+</span><span style="color:#323232;">        assert_eq!(p.</span><span style="color:#62a35c;">pick</span><span style="color:#323232;">(), want);
+</span><span style="color:#323232;">    }
+</span><span style="color:#323232;">}
+</span></code></pre></div></figure>
+<p>Save as <code>picker.rs</code> and run <code>rustc picker.rs &amp;&amp; ./picker</code>.</p>
+</div>
+<div id="picker-go" class="picker-version">
+<figure class="code-listing" id="code-5c53431ac780ce11"><figcaption class="code-toolbar"><span class="code-language">go</span><span class="code-actions"><a href="#code-5c53431ac780ce11" aria-label="Link to code listing">Link</a><button type="button" class="code-copy" hidden>Copy</button></span><span class="code-status" role="status"></span></figcaption><div class="code-content"><div class="code-gutter" aria-label="Code line links"><div class="code-line-reference" style="--line-offset:0"><a id="code-5c53431ac780ce11-L1" href="#code-5c53431ac780ce11-L1" aria-label="Link to line 1" data-line="1"></a></div><div class="code-line-reference" style="--line-offset:1"><a id="code-5c53431ac780ce11-L2" href="#code-5c53431ac780ce11-L2" aria-label="Link to line 2" data-line="2"></a></div><div class="code-line-reference" style="--line-offset:2"><a id="code-5c53431ac780ce11-L3" href="#code-5c53431ac780ce11-L3" aria-label="Link to line 3" data-line="3"></a></div><div class="code-line-reference" style="--line-offset:3"><a id="code-5c53431ac780ce11-L4" href="#code-5c53431ac780ce11-L4" aria-label="Link to line 4" data-line="4"></a></div><div class="code-line-reference" style="--line-offset:4"><a id="code-5c53431ac780ce11-L5" href="#code-5c53431ac780ce11-L5" aria-label="Link to line 5" data-line="5"></a></div><div class="code-line-reference" style="--line-offset:5"><a id="code-5c53431ac780ce11-L6" href="#code-5c53431ac780ce11-L6" aria-label="Link to line 6" data-line="6"></a></div><div class="code-line-reference" style="--line-offset:6"><a id="code-5c53431ac780ce11-L7" href="#code-5c53431ac780ce11-L7" aria-label="Link to line 7" data-line="7"></a></div><div class="code-line-reference" style="--line-offset:7"><a id="code-5c53431ac780ce11-L8" href="#code-5c53431ac780ce11-L8" aria-label="Link to line 8" data-line="8"></a></div><div class="code-line-reference" style="--line-offset:8"><a id="code-5c53431ac780ce11-L9" href="#code-5c53431ac780ce11-L9" aria-label="Link to line 9" data-line="9"></a></div><div class="code-line-reference" style="--line-offset:9"><a id="code-5c53431ac780ce11-L10" href="#code-5c53431ac780ce11-L10" aria-label="Link to line 10" data-line="10"></a></div><div class="code-line-reference" style="--line-offset:10"><a id="code-5c53431ac780ce11-L11" href="#code-5c53431ac780ce11-L11" aria-label="Link to line 11" data-line="11"></a></div><div class="code-line-reference" style="--line-offset:11"><a id="code-5c53431ac780ce11-L12" href="#code-5c53431ac780ce11-L12" aria-label="Link to line 12" data-line="12"></a></div><div class="code-line-reference" style="--line-offset:12"><a id="code-5c53431ac780ce11-L13" href="#code-5c53431ac780ce11-L13" aria-label="Link to line 13" data-line="13"></a></div><div class="code-line-reference" style="--line-offset:13"><a id="code-5c53431ac780ce11-L14" href="#code-5c53431ac780ce11-L14" aria-label="Link to line 14" data-line="14"></a></div><div class="code-line-reference" style="--line-offset:14"><a id="code-5c53431ac780ce11-L15" href="#code-5c53431ac780ce11-L15" aria-label="Link to line 15" data-line="15"></a></div><div class="code-line-reference" style="--line-offset:15"><a id="code-5c53431ac780ce11-L16" href="#code-5c53431ac780ce11-L16" aria-label="Link to line 16" data-line="16"></a></div><div class="code-line-reference" style="--line-offset:16"><a id="code-5c53431ac780ce11-L17" href="#code-5c53431ac780ce11-L17" aria-label="Link to line 17" data-line="17"></a></div><div class="code-line-reference" style="--line-offset:17"><a id="code-5c53431ac780ce11-L18" href="#code-5c53431ac780ce11-L18" aria-label="Link to line 18" data-line="18"></a></div><div class="code-line-reference" style="--line-offset:18"><a id="code-5c53431ac780ce11-L19" href="#code-5c53431ac780ce11-L19" aria-label="Link to line 19" data-line="19"></a></div><div class="code-line-reference" style="--line-offset:19"><a id="code-5c53431ac780ce11-L20" href="#code-5c53431ac780ce11-L20" aria-label="Link to line 20" data-line="20"></a></div><div class="code-line-reference" style="--line-offset:20"><a id="code-5c53431ac780ce11-L21" href="#code-5c53431ac780ce11-L21" aria-label="Link to line 21" data-line="21"></a></div><div class="code-line-reference" style="--line-offset:21"><a id="code-5c53431ac780ce11-L22" href="#code-5c53431ac780ce11-L22" aria-label="Link to line 22" data-line="22"></a></div><div class="code-line-reference" style="--line-offset:22"><a id="code-5c53431ac780ce11-L23" href="#code-5c53431ac780ce11-L23" aria-label="Link to line 23" data-line="23"></a></div><div class="code-line-reference" style="--line-offset:23"><a id="code-5c53431ac780ce11-L24" href="#code-5c53431ac780ce11-L24" aria-label="Link to line 24" data-line="24"></a></div><div class="code-line-reference" style="--line-offset:24"><a id="code-5c53431ac780ce11-L25" href="#code-5c53431ac780ce11-L25" aria-label="Link to line 25" data-line="25"></a></div><div class="code-line-reference" style="--line-offset:25"><a id="code-5c53431ac780ce11-L26" href="#code-5c53431ac780ce11-L26" aria-label="Link to line 26" data-line="26"></a></div><div class="code-line-reference" style="--line-offset:26"><a id="code-5c53431ac780ce11-L27" href="#code-5c53431ac780ce11-L27" aria-label="Link to line 27" data-line="27"></a></div><div class="code-line-reference" style="--line-offset:27"><a id="code-5c53431ac780ce11-L28" href="#code-5c53431ac780ce11-L28" aria-label="Link to line 28" data-line="28"></a></div><div class="code-line-reference" style="--line-offset:28"><a id="code-5c53431ac780ce11-L29" href="#code-5c53431ac780ce11-L29" aria-label="Link to line 29" data-line="29"></a></div><div class="code-line-reference" style="--line-offset:29"><a id="code-5c53431ac780ce11-L30" href="#code-5c53431ac780ce11-L30" aria-label="Link to line 30" data-line="30"></a></div><div class="code-line-reference" style="--line-offset:30"><a id="code-5c53431ac780ce11-L31" href="#code-5c53431ac780ce11-L31" aria-label="Link to line 31" data-line="31"></a></div><div class="code-line-reference" style="--line-offset:31"><a id="code-5c53431ac780ce11-L32" href="#code-5c53431ac780ce11-L32" aria-label="Link to line 32" data-line="32"></a></div><div class="code-line-reference" style="--line-offset:32"><a id="code-5c53431ac780ce11-L33" href="#code-5c53431ac780ce11-L33" aria-label="Link to line 33" data-line="33"></a></div><div class="code-line-reference" style="--line-offset:33"><a id="code-5c53431ac780ce11-L34" href="#code-5c53431ac780ce11-L34" aria-label="Link to line 34" data-line="34"></a></div><div class="code-line-reference" style="--line-offset:34"><a id="code-5c53431ac780ce11-L35" href="#code-5c53431ac780ce11-L35" aria-label="Link to line 35" data-line="35"></a></div><div class="code-line-reference" style="--line-offset:35"><a id="code-5c53431ac780ce11-L36" href="#code-5c53431ac780ce11-L36" aria-label="Link to line 36" data-line="36"></a></div><div class="code-line-reference" style="--line-offset:36"><a id="code-5c53431ac780ce11-L37" href="#code-5c53431ac780ce11-L37" aria-label="Link to line 37" data-line="37"></a></div><div class="code-line-reference" style="--line-offset:37"><a id="code-5c53431ac780ce11-L38" href="#code-5c53431ac780ce11-L38" aria-label="Link to line 38" data-line="38"></a></div><div class="code-line-reference" style="--line-offset:38"><a id="code-5c53431ac780ce11-L39" href="#code-5c53431ac780ce11-L39" aria-label="Link to line 39" data-line="39"></a></div><div class="code-line-reference" style="--line-offset:39"><a id="code-5c53431ac780ce11-L40" href="#code-5c53431ac780ce11-L40" aria-label="Link to line 40" data-line="40"></a></div><div class="code-line-reference" style="--line-offset:40"><a id="code-5c53431ac780ce11-L41" href="#code-5c53431ac780ce11-L41" aria-label="Link to line 41" data-line="41"></a></div></div><pre tabindex="0" aria-label="Code listing"><code class="language-go"><span style="font-weight:bold;color:#a71d5d;">package</span><span style="color:#323232;"> main
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">import </span><span style="color:#183691;">&quot;slices&quot;
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">type </span><span style="color:#323232;">Picker </span><span style="font-weight:bold;color:#a71d5d;">struct </span><span style="color:#323232;">{
+</span><span style="color:#323232;">	weights []</span><span style="font-weight:bold;color:#a71d5d;">int64
+</span><span style="color:#323232;">	credit  []</span><span style="font-weight:bold;color:#a71d5d;">int64
+</span><span style="color:#323232;">	total   </span><span style="font-weight:bold;color:#a71d5d;">int64
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">func </span><span style="font-weight:bold;color:#795da3;">NewPicker</span><span style="color:#323232;">(weights []</span><span style="font-weight:bold;color:#a71d5d;">int64</span><span style="color:#323232;">) </span><span style="font-weight:bold;color:#a71d5d;">*</span><span style="color:#323232;">Picker {
+</span><span style="color:#323232;">	p </span><span style="font-weight:bold;color:#a71d5d;">:= &amp;</span><span style="color:#323232;">Picker{
+</span><span style="color:#323232;">		weights: slices.Clone(weights),
+</span><span style="color:#323232;">		credit:  </span><span style="color:#62a35c;">make</span><span style="color:#323232;">([]</span><span style="font-weight:bold;color:#a71d5d;">int64</span><span style="color:#323232;">, </span><span style="color:#62a35c;">len</span><span style="color:#323232;">(weights)),
+</span><span style="color:#323232;">	}
+</span><span style="color:#323232;">	</span><span style="font-weight:bold;color:#a71d5d;">for </span><span style="color:#323232;">_, w </span><span style="font-weight:bold;color:#a71d5d;">:= range</span><span style="color:#323232;"> weights {
+</span><span style="color:#323232;">		p.total </span><span style="font-weight:bold;color:#a71d5d;">+=</span><span style="color:#323232;"> w
+</span><span style="color:#323232;">	}
+</span><span style="color:#323232;">	</span><span style="font-weight:bold;color:#a71d5d;">return</span><span style="color:#323232;"> p
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">func </span><span style="color:#323232;">(p </span><span style="font-weight:bold;color:#a71d5d;">*</span><span style="color:#323232;">Picker) </span><span style="font-weight:bold;color:#795da3;">Pick</span><span style="color:#323232;">() </span><span style="font-weight:bold;color:#a71d5d;">int </span><span style="color:#323232;">{
+</span><span style="color:#323232;">	best </span><span style="font-weight:bold;color:#a71d5d;">:= </span><span style="color:#0086b3;">0
+</span><span style="color:#323232;">	</span><span style="font-weight:bold;color:#a71d5d;">for </span><span style="color:#323232;">i, w </span><span style="font-weight:bold;color:#a71d5d;">:= range</span><span style="color:#323232;"> p.weights {
+</span><span style="color:#323232;">		p.credit[i] </span><span style="font-weight:bold;color:#a71d5d;">+=</span><span style="color:#323232;"> w
+</span><span style="color:#323232;">		</span><span style="font-weight:bold;color:#a71d5d;">if</span><span style="color:#323232;"> p.credit[i] </span><span style="font-weight:bold;color:#a71d5d;">&gt;</span><span style="color:#323232;"> p.credit[best] {
+</span><span style="color:#323232;">			best </span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#323232;"> i
+</span><span style="color:#323232;">		}
+</span><span style="color:#323232;">	}
+</span><span style="color:#323232;">	p.credit[best] </span><span style="font-weight:bold;color:#a71d5d;">-=</span><span style="color:#323232;"> p.total
+</span><span style="color:#323232;">	</span><span style="font-weight:bold;color:#a71d5d;">return</span><span style="color:#323232;"> best
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">func </span><span style="font-weight:bold;color:#795da3;">main</span><span style="color:#323232;">() {
+</span><span style="color:#323232;">	p </span><span style="font-weight:bold;color:#a71d5d;">:= </span><span style="color:#323232;">NewPicker([]</span><span style="font-weight:bold;color:#a71d5d;">int64</span><span style="color:#323232;">{</span><span style="color:#0086b3;">5</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">})
+</span><span style="color:#323232;">	</span><span style="font-weight:bold;color:#a71d5d;">for </span><span style="color:#323232;">_, want </span><span style="font-weight:bold;color:#a71d5d;">:= range </span><span style="color:#323232;">[]</span><span style="font-weight:bold;color:#a71d5d;">int</span><span style="color:#323232;">{</span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">2</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">} {
+</span><span style="color:#323232;">		</span><span style="font-weight:bold;color:#a71d5d;">if</span><span style="color:#323232;"> p.Pick() </span><span style="font-weight:bold;color:#a71d5d;">!=</span><span style="color:#323232;"> want {
+</span><span style="color:#323232;">			</span><span style="color:#62a35c;">panic</span><span style="color:#323232;">(</span><span style="color:#183691;">&quot;unexpected pick&quot;</span><span style="color:#323232;">)
+</span><span style="color:#323232;">		}
+</span><span style="color:#323232;">	}
+</span><span style="color:#323232;">}
+</span></code></pre></div></figure>
+<p>Save as <code>picker.go</code> and run <code>go run picker.go</code> with <a href="https://go.dev/doc/go1.21" target="_blank" rel="noopener">Go 1.21</a> or later.</p>
+</div>
+<div id="picker-python" class="picker-version">
+<figure class="code-listing" id="code-8a5a9e4c87ea8c1d"><figcaption class="code-toolbar"><span class="code-language">python</span><span class="code-actions"><a href="#code-8a5a9e4c87ea8c1d" aria-label="Link to code listing">Link</a><button type="button" class="code-copy" hidden>Copy</button></span><span class="code-status" role="status"></span></figcaption><div class="code-content"><div class="code-gutter" aria-label="Code line links"><div class="code-line-reference" style="--line-offset:0"><a id="code-8a5a9e4c87ea8c1d-L1" href="#code-8a5a9e4c87ea8c1d-L1" aria-label="Link to line 1" data-line="1"></a></div><div class="code-line-reference" style="--line-offset:1"><a id="code-8a5a9e4c87ea8c1d-L2" href="#code-8a5a9e4c87ea8c1d-L2" aria-label="Link to line 2" data-line="2"></a></div><div class="code-line-reference" style="--line-offset:2"><a id="code-8a5a9e4c87ea8c1d-L3" href="#code-8a5a9e4c87ea8c1d-L3" aria-label="Link to line 3" data-line="3"></a></div><div class="code-line-reference" style="--line-offset:3"><a id="code-8a5a9e4c87ea8c1d-L4" href="#code-8a5a9e4c87ea8c1d-L4" aria-label="Link to line 4" data-line="4"></a></div><div class="code-line-reference" style="--line-offset:4"><a id="code-8a5a9e4c87ea8c1d-L5" href="#code-8a5a9e4c87ea8c1d-L5" aria-label="Link to line 5" data-line="5"></a></div><div class="code-line-reference" style="--line-offset:5"><a id="code-8a5a9e4c87ea8c1d-L6" href="#code-8a5a9e4c87ea8c1d-L6" aria-label="Link to line 6" data-line="6"></a></div><div class="code-line-reference" style="--line-offset:6"><a id="code-8a5a9e4c87ea8c1d-L7" href="#code-8a5a9e4c87ea8c1d-L7" aria-label="Link to line 7" data-line="7"></a></div><div class="code-line-reference" style="--line-offset:7"><a id="code-8a5a9e4c87ea8c1d-L8" href="#code-8a5a9e4c87ea8c1d-L8" aria-label="Link to line 8" data-line="8"></a></div><div class="code-line-reference" style="--line-offset:8"><a id="code-8a5a9e4c87ea8c1d-L9" href="#code-8a5a9e4c87ea8c1d-L9" aria-label="Link to line 9" data-line="9"></a></div><div class="code-line-reference" style="--line-offset:9"><a id="code-8a5a9e4c87ea8c1d-L10" href="#code-8a5a9e4c87ea8c1d-L10" aria-label="Link to line 10" data-line="10"></a></div><div class="code-line-reference" style="--line-offset:10"><a id="code-8a5a9e4c87ea8c1d-L11" href="#code-8a5a9e4c87ea8c1d-L11" aria-label="Link to line 11" data-line="11"></a></div><div class="code-line-reference" style="--line-offset:11"><a id="code-8a5a9e4c87ea8c1d-L12" href="#code-8a5a9e4c87ea8c1d-L12" aria-label="Link to line 12" data-line="12"></a></div><div class="code-line-reference" style="--line-offset:12"><a id="code-8a5a9e4c87ea8c1d-L13" href="#code-8a5a9e4c87ea8c1d-L13" aria-label="Link to line 13" data-line="13"></a></div><div class="code-line-reference" style="--line-offset:13"><a id="code-8a5a9e4c87ea8c1d-L14" href="#code-8a5a9e4c87ea8c1d-L14" aria-label="Link to line 14" data-line="14"></a></div><div class="code-line-reference" style="--line-offset:14"><a id="code-8a5a9e4c87ea8c1d-L15" href="#code-8a5a9e4c87ea8c1d-L15" aria-label="Link to line 15" data-line="15"></a></div><div class="code-line-reference" style="--line-offset:15"><a id="code-8a5a9e4c87ea8c1d-L16" href="#code-8a5a9e4c87ea8c1d-L16" aria-label="Link to line 16" data-line="16"></a></div><div class="code-line-reference" style="--line-offset:16"><a id="code-8a5a9e4c87ea8c1d-L17" href="#code-8a5a9e4c87ea8c1d-L17" aria-label="Link to line 17" data-line="17"></a></div><div class="code-line-reference" style="--line-offset:17"><a id="code-8a5a9e4c87ea8c1d-L18" href="#code-8a5a9e4c87ea8c1d-L18" aria-label="Link to line 18" data-line="18"></a></div><div class="code-line-reference" style="--line-offset:18"><a id="code-8a5a9e4c87ea8c1d-L19" href="#code-8a5a9e4c87ea8c1d-L19" aria-label="Link to line 19" data-line="19"></a></div></div><pre tabindex="0" aria-label="Code listing"><code class="language-python"><span style="font-weight:bold;color:#a71d5d;">class </span><span style="color:#0086b3;">Picker</span><span style="color:#323232;">:
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#a71d5d;">def </span><span style="font-weight:bold;color:#62a35c;">__init__</span><span style="color:#323232;">(self, weights):
+</span><span style="color:#323232;">        self.weights </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#0086b3;">tuple</span><span style="color:#323232;">(weights)
+</span><span style="color:#323232;">        self.total </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#62a35c;">sum</span><span style="color:#323232;">(self.weights)
+</span><span style="color:#323232;">        self.credit </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#323232;">[</span><span style="color:#0086b3;">0</span><span style="color:#323232;">] </span><span style="font-weight:bold;color:#a71d5d;">* </span><span style="color:#62a35c;">len</span><span style="color:#323232;">(self.weights)
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#a71d5d;">def </span><span style="font-weight:bold;color:#323232;">pick</span><span style="color:#323232;">(self):
+</span><span style="color:#323232;">        best </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#0086b3;">0
+</span><span style="color:#323232;">        </span><span style="font-weight:bold;color:#a71d5d;">for </span><span style="color:#323232;">i, weight </span><span style="font-weight:bold;color:#a71d5d;">in </span><span style="color:#62a35c;">enumerate</span><span style="color:#323232;">(self.weights):
+</span><span style="color:#323232;">            self.credit[i] </span><span style="font-weight:bold;color:#a71d5d;">+= </span><span style="color:#323232;">weight
+</span><span style="color:#323232;">            </span><span style="font-weight:bold;color:#a71d5d;">if </span><span style="color:#323232;">self.credit[i] </span><span style="font-weight:bold;color:#a71d5d;">&gt; </span><span style="color:#323232;">self.credit[best]:
+</span><span style="color:#323232;">                best </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#323232;">i
+</span><span style="color:#323232;">        self.credit[best] </span><span style="font-weight:bold;color:#a71d5d;">-= </span><span style="color:#323232;">self.total
+</span><span style="color:#323232;">        </span><span style="font-weight:bold;color:#a71d5d;">return </span><span style="color:#323232;">best
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">p </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#323232;">Picker([</span><span style="color:#0086b3;">5</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">])
+</span><span style="color:#323232;">picks </span><span style="font-weight:bold;color:#a71d5d;">= </span><span style="color:#323232;">[p.pick() </span><span style="font-weight:bold;color:#a71d5d;">for </span><span style="color:#323232;">_ </span><span style="font-weight:bold;color:#a71d5d;">in </span><span style="color:#62a35c;">range</span><span style="color:#323232;">(</span><span style="color:#0086b3;">7</span><span style="color:#323232;">)]
+</span><span style="font-weight:bold;color:#a71d5d;">assert </span><span style="color:#323232;">picks </span><span style="font-weight:bold;color:#a71d5d;">== </span><span style="color:#323232;">[</span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">1</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">2</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">, </span><span style="color:#0086b3;">0</span><span style="color:#323232;">]
+</span></code></pre></div></figure>
+<p>Save as <code>picker.py</code> and run <code>python3 picker.py</code>.</p>
+</div>
+</div>
+<p>On the third turn the scores are <code>[1, 3, 3]</code>. Change <code>&gt;</code> to <code>&gt;=</code> and destination 2 wins the tie. Either comparison gives each destination its share of the seven batches. That's why I test the order. With our 95/5 split, that one character moves the first canary batch from 11 to 10.</p>
+<p>For <code>k</code> destinations, the picker uses <code>O(k)</code> space and each pick takes <code>O(k)</code> time. For longer runs I'd also check that the scores sum to zero after every pick. The winner spends exactly as much credit as all destinations earn together.</p>
+<p>Two requests can run concurrently, but calls to <code>pick()</code> on the same picker must take turns. What happens if we give each dispatcher its own picker?</p>
+<h2><a href="#dispatcher-scope" aria-hidden="true" class="anchor" id="dispatcher-scope"></a>Whose twentieth request?</h2>
+<p>Go back to 95/5 and start two dispatchers with zero credit. Give each ten batches. We've now sent twenty batches without picking the canary, exactly the outcome I was trying to avoid. Give each one more and both pick it.</p>
+<p>Even one dispatcher can miss the canary indefinitely if it starts over every time it reloads its configuration. Imagine a refresh every ten attempts. I'd preserve the scores when the configuration hasn't changed. An exact count across the fleet would require coordination or explicit quotas.</p>
+<p>Now suppose a single dispatcher routes both alarms and heartbeats. A periodic heartbeat happens to occupy attempts 11, 31, 51 and so on. All remaining requests carry alarms. After 100 attempts the canary has received exactly 5% of the requests and <strong>no alarms at all</strong>.</p>
+<h2><a href="#routing-decisions" aria-hidden="true" class="anchor" id="routing-decisions"></a>How I'd route alarm batches</h2>
+<p>I'd give each dispatcher a smooth weighted round-robin scheduler just for alarm batches. Heartbeats would have their own schedule. I'd also count the records in each batch. If I send 200 records to the primary in one batch and 10 to the canary in another, the split by attempts is even. The canary gets only 4.76% of the records.</p>
+<p>Once I've chosen the service, I still need to pick an instance. Envoy makes that distinction explicit with <a href="https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/traffic_splitting" target="_blank" rel="noopener">weighted clusters</a> and a separate <a href="https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers" target="_blank" rel="noopener">load-balancing policy</a>. For equally weighted instances with uneven processing times, I'd consider the <em>power of two choices</em>. Pick two available instances at random and send the batch to the one with fewer active requests. I can then add instances to the canary fleet without increasing its share of traffic.</p>
+<p>If a customer's requests must stay together, I'd route by customer ID. Hashing that ID gives dispatchers a repeatable choice if they share the same mapping. One busy customer could account for more than 5% of all requests.</p>
+<p>I'd keep failover and retries out of the rotation. If the primary fails, sending everything to a canary sized for 5% could take it down too. If a single write times out, the primary may already have applied it. Before retrying on the canary, I'd want a deduplication guarantee across both services or evidence that the first write never took effect.</p>
+<p>I'd show the operator when each dispatcher last sent an alarm batch to the canary and when the canary last confirmed one. If we need to check the service by noon and no alarms arrive, I'd use a synthetic probe.</p>
+<p>So what would I do after twenty alarm batches and a silent canary? With smooth weighted round-robin, I'd first check whether one dispatcher made all twenty decisions under the same 95/5 configuration. If it started at zero, kept its scores and had both services available throughout, I'd look up batch eleven. Which service did the dispatcher choose, and what happened to that request?</p>
+</div>
+  </div>
+  <footer class="study-end">
+    
+    
+  
+  
+  
+  
+  
+
+  
+    <p class="study-feedback">If something here seems wrong or hard to follow, <a href="https://www.linkedin.com/in/sekaiser/" target="_blank" rel="noopener">let me know on LinkedIn</a>.</p>
+  
+
+    
+    <div class="study-follow">
+      <a class="study-subscribe" href="https://sekaiser.github.io/rss.xml" type="application/rss+xml">Follow new notes via RSS</a>
+      <a class="study-return" href="https://sekaiser.github.io/notes.html">Return to the notebook</a>
+    </div>
+  </footer>
+</article>
+
+        </main>
+
+        
+            <footer class="site-footer">
+  <div class="footer-colophon">
+    <a class="footer-home" href="https://sekaiser.github.io/">
+      <span class="footer-bookplate" aria-hidden="true">sk.</span>
+      <span class="footer-name">Sebastian Kaiser</span>
+    </a>
+    <p>A personal notebook. Built with Berlin.</p>
+  </div>
+  <nav aria-label="Elsewhere">
+    
+      <a class="footer-icon" href="https://sekaiser.github.io/rss.xml" type="application/rss+xml" aria-label="Subscribe via RSS" title="Subscribe via RSS">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/>
+          <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>
+        </svg>
+      </a>
+    
+    
+      <a class="footer-icon" href="https://github.com/sekaiser" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M12 .5a12 12 0 0 0-3.793 23.385c.6.111.82-.261.82-.577 0-.285-.01-1.04-.016-2.04-3.338.725-4.043-1.61-4.043-1.61-.546-1.386-1.333-1.755-1.333-1.755-1.09-.745.083-.73.083-.73 1.205.085 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.419-1.305.762-1.605-2.665-.303-5.467-1.333-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.323 3.301 1.23a11.52 11.52 0 0 1 6.006 0c2.291-1.553 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.235 1.911 1.235 3.221 0 4.61-2.807 5.625-5.479 5.922.43.372.823 1.102.823 2.222 0 1.606-.015 2.902-.015 3.296 0 .319.216.694.825.576A12 12 0 0 0 12 .5Z"/>
+        </svg>
+      </a>
+    
+    
+      <a class="footer-icon" href="https://www.linkedin.com/in/sekaiser/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM7.119 20.452H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0Z"/>
+        </svg>
+      </a>
+    
+    <a class="footer-icon" href="#main" aria-label="Back to top" title="Back to top">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M5 4h14M6 13l6-6 6 6M12 7v13"/>
+      </svg>
+    </a>
+  </nav>
+</footer>
+
+        
+
+  </div>
+</body>
+</html>

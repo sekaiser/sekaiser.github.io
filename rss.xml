@@ -5,6 +5,18 @@
 <description>An engineering notebook about software, systems, and the people who build and depend on them.</description>
 <atom:link href="https://sekaiser.github.io/rss.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>When 5% isn&apos;t one in twenty</title>
+<link>https://sekaiser.github.io/notes/when-five-percent-isnt-one-in-twenty.html</link>
+<guid isPermaLink="false">urn:berlin:rss:afd36d12c40f5a26392ba2de192bb898e8971b63391a5b51a2554145276e24d8</guid>
+<pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+<description>A 5% canary can miss every alarm. I follow the first twenty routing decisions to see when smooth weighted round-robin helps and where its guarantee ends.</description>
+<dc:creator>Sebastian Kaiser</dc:creator>
+<category>algorithms</category>
+<category>distributed-systems</category>
+<category>load-balancing</category>
+<category>system-design</category>
+</item>
+<item>
 <title>What it means to own a system</title>
 <link>https://sekaiser.github.io/notes/what-it-means-to-own-a-system.html</link>
 <guid isPermaLink="false">urn:berlin:rss:01d54808b5c42c62f5322de99c0d63ef55d8ac8e7979214c571817f6945dccdc</guid>
