@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>
 <title>Blog | Sebastian Kaiser</title>
 <link>https://sekaiser.github.io/</link>
-<description>An engineering notebook about software, systems, and the people who build and depend on them.</description>
+<description>Sebastian Kaiser’s engineering notebook on distributed systems, storage, algorithms and the tools I build in Berlin.</description>
 <atom:link href="https://sekaiser.github.io/rss.xml" rel="self" type="application/rss+xml"/>
 <item>
 <title>When 5% isn&apos;t one in twenty</title>
@@ -21,26 +21,26 @@
 <link>https://sekaiser.github.io/notes/what-it-means-to-own-a-system.html</link>
 <guid isPermaLink="false">urn:berlin:rss:01d54808b5c42c62f5322de99c0d63ef55d8ac8e7979214c571817f6945dccdc</guid>
 <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-<description>I spent a year turning an idea into a working system. AI helped me test its guarantees, and months of durability experiments changed how I think about owning it.</description>
+<description>I spent a year building a system with AI assistance. When less CPU work barely improved durable throughput, I had to rethink what it meant to stand behind the result.</description>
 <dc:creator>Sebastian Kaiser</dc:creator>
 </item>
 <item>
-<title>The design decisions behind djob</title>
+<title>Designing a distributed scheduler for devices that must take turns</title>
 <link>https://sekaiser.github.io/notes/design-decisions-behind-djob.html</link>
 <guid isPermaLink="false">urn:berlin:rss:983b3c85c517f35bed2ba3f9b07ec9344e953189276b0760172cae207f701036</guid>
 <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
-<description>The reasoning behind djob's replicated coordination, independent workers, shared-resource reservations and release selection, with a worked capacity model and explicit recovery costs.</description>
+<description>More workers can talk to more gateways at once. On a shared bus, each conversation still has to wait its turn. Here’s how that constraint shaped djob.</description>
 <dc:creator>Sebastian Kaiser</dc:creator>
 <category>distributed-systems</category>
 <category>go</category>
 <category>system-design</category>
 </item>
 <item>
-<title>Durable distributed jobs and the design of djob</title>
+<title>The worker crashed. Did the command execute?</title>
 <link>https://sekaiser.github.io/notes/durable-distributed-jobs.html</link>
 <guid isPermaLink="false">urn:berlin:rss:4724cb677ce9f5aee8fe147b0366b7d41dee8127a51432c0c9f0272293521734</guid>
 <pubDate>Tue, 10 Nov 2026 00:00:00 GMT</pubDate>
-<description>Comparing Temporal, Dapr, two HTTP job schedulers and djob through research-based criteria, then following a gateway job through execution, uncertainty and recovery.</description>
+<description>A gateway may have acted on a command before its worker lost the reply. I compare how durable job systems handle recovery and when djob can safely retry.</description>
 <dc:creator>Sebastian Kaiser</dc:creator>
 <category>distributed-systems</category>
 <category>durable-execution</category>
@@ -48,11 +48,11 @@
 <category>job-scheduling</category>
 </item>
 <item>
-<title>Keeping current data useful</title>
+<title>How current are the readings on your dashboard?</title>
 <link>https://sekaiser.github.io/notes/keeping-current-data-useful.html</link>
 <guid isPermaLink="false">urn:berlin:rss:e23b42aeee8ddab88ad7f7ae2c1f0bcd5d79e1f01387e8c4f30eb44e8fcd3ccd</guid>
 <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
-<description>A reading path through current-state caches, overload and read visibility, starting with what people need from the data.</description>
+<description>A fast dashboard can show old readings. Follow a device update through a cache, an overloaded pipeline and a write that readers can’t see yet.</description>
 <dc:creator>Sebastian Kaiser</dc:creator>
 <category>backpressure</category>
 <category>system-design</category>
@@ -114,11 +114,11 @@
 <category>system-design</category>
 </item>
 <item>
-<title>From Time-Series to State: Designing a Cache for Periodic Device Telemetry</title>
+<title>Why a table of device readings took up to a minute to load</title>
 <link>https://sekaiser.github.io/notes/from-time-series-to-state.html</link>
 <guid isPermaLink="false">urn:berlin:rss:ac84abd5c1ebcc8576a28d3b78fe1b26e3043d3d5b7b0e02fd904a180818e956</guid>
 <pubDate>Sat, 17 Oct 2026 00:00:00 GMT</pubDate>
-<description>Serving current device readings without reconstructing them from history, while keeping the age of each observation visible.</description>
+<description>Opening the table meant rebuilding the latest readings from history. I explore what we could prepare as readings arrive and how to show the age of each value.</description>
 <dc:creator>Sebastian Kaiser</dc:creator>
 <category>caching</category>
 <category>performance</category>

@@ -13,7 +13,7 @@
 <script defer src="https://sekaiser.github.io/static/js/reading.js?v=13c98644d481d0ab"></script>
 <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/portfolio.css?v=93b49fcc9f1559e9">
 
-  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=bb466751a39b8182">
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=803e73bfb2d0ba90">
   <script src="https://sekaiser.github.io/static/js/main.js?v=7ffe88eb20e1b177"></script>
 
   
@@ -23,9 +23,9 @@
 
 
 <title>Sebastian Kaiser — engineering notebook</title>
-<meta name="description" content="An engineering notebook about software, systems, and the people who build and depend on them.">
+<meta name="description" content="Sebastian Kaiser’s engineering notebook on distributed systems, storage, algorithms and the tools I build in Berlin.">
 <meta property="og:title" content="Sebastian Kaiser — engineering notebook">
-<meta property="og:description" content="An engineering notebook about software, systems, and the people who build and depend on them.">
+<meta property="og:description" content="Sebastian Kaiser’s engineering notebook on distributed systems, storage, algorithms and the tools I build in Berlin.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sebastian Kaiser — engineering notebook">
 
@@ -83,18 +83,16 @@
 
 <div class="notebook-page notebook-home">
   <section class="journal-entrance" aria-labelledby="intro-title">
-    <div class="journal-welcome">
-      <p class="journal-label">Software, systems, and the tools we think with</p>
-      <h1 id="intro-title">Making sense<br>of <em>complex things.</em></h1>
-      <p class="journal-lead">I’m Sebastian. I build software and write to understand it. I share these notes to help others work through difficult engineering decisions and make changes with greater confidence.</p>
-      <a class="journal-link" href="https://sekaiser.github.io/about.html">A little more about me</a>
-    </div>
-    <figure class="journal-desk">
-      <img src="https://sekaiser.github.io/static/pics/study/engineering-desk.webp?v=f5568a5db62e4fd6" srcset="https://sekaiser.github.io/static/pics/study/engineering-desk-320.webp?v=3dbade7dfb09b3cd 320w, https://sekaiser.github.io/static/pics/study/engineering-desk-640.webp?v=fd402f3fbbb1c385 640w, https://sekaiser.github.io/static/pics/study/engineering-desk.webp?v=f5568a5db62e4fd6 1254w" sizes="(max-width: 680px) 304px, (max-width: 1024px) 42vw, 384px" alt="" width="1254" height="1254" fetchpriority="high">
+  <div class="journal-welcome">
+    <h1 id="intro-title">How software systems behave <em>in practice</em></h1>
+    <p class="journal-lead">I’m Sebastian Kaiser, a software engineer based in Berlin. I’ve spent two decades building and operating software systems.</p>
+    <p class="journal-lead">I write about distributed systems, storage, algorithms and developer tools. Sometimes I start with a problem at work. Sometimes I build something just to see how it works.</p>
+    <a class="journal-link" href="https://sekaiser.github.io/about.html">More about me</a>
+  </div>
+  <figure class="journal-desk"><img src="https://sekaiser.github.io/static/pics/study/engineering-desk.webp?v=f5568a5db62e4fd6" srcset="https://sekaiser.github.io/static/pics/study/engineering-desk-320.webp?v=3dbade7dfb09b3cd 320w, https://sekaiser.github.io/static/pics/study/engineering-desk-640.webp?v=fd402f3fbbb1c385 640w, https://sekaiser.github.io/static/pics/study/engineering-desk.webp?v=f5568a5db62e4fd6 1254w" sizes="(max-width: 680px) 304px, (max-width: 1024px) 42vw, 384px" alt="" width="1254" height="1254" fetchpriority="high">
+</figure>
+</section>
 
-      <figcaption>Not a finished collection.<br>A place to keep thinking.</figcaption>
-    </figure>
-  </section>
 
 <div class="journal-content"><div class="journal-spread">
 
@@ -102,7 +100,7 @@
 <nav class="journal-guides" aria-labelledby="occ-a6a1ce089d354e787ed4044500cf9aee-title" id="occ-a6a1ce089d354e787ed4044500cf9aee">
   <h2 id="occ-a6a1ce089d354e787ed4044500cf9aee-title">Start here</h2>
   <p>Guides through connected notes.</p>
-  <ul><li><a href="https://sekaiser.github.io/notes/from-a-service-change-to-a-shared-release.html">From a service change to a shared release</a></li><li><a href="https://sekaiser.github.io/notes/keeping-current-data-useful.html">Keeping current data useful</a></li><li><a href="https://sekaiser.github.io/notes/publishing-from-org.html">Publishing from Org</a></li></ul>
+  <ul><li><a href="https://sekaiser.github.io/notes/from-a-service-change-to-a-shared-release.html">From a service change to a shared release</a></li><li><a href="https://sekaiser.github.io/notes/keeping-current-data-useful.html">How current are the readings on your dashboard?</a></li><li><a href="https://sekaiser.github.io/notes/publishing-from-org.html">Publishing from Org</a></li></ul>
 </nav>
 
 
@@ -195,7 +193,7 @@
     <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/what-it-means-to-own-a-system.html"><span>What it means to own a system</span></a></h3>
     
     <div class="journal-excerpt">
-      <p>I spent a year turning an idea into a working system. AI helped me test its guarantees, and months of durability experiments changed how I think about owning it.</p>
+      <p>I spent a year building a system with AI assistance. When less CPU work barely improved durable throughput, I had to rethink what it meant to stand behind the result.</p>
 
     </div>
     
@@ -225,10 +223,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-072ddf73c7c548146520bb75cd85b657">
   <div class="journal-entry-copy">
-    <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html"><span>The design decisions behind djob</span></a></h3>
+    <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html"><span>Designing a distributed scheduler for devices that must take turns</span></a></h3>
     
     <div class="journal-excerpt">
-      <p>The reasoning behind djob's replicated coordination, independent workers, shared-resource reservations and release selection, with a worked capacity model and explicit recovery costs.</p>
+      <p>More workers can talk to more gateways at once. On a shared bus, each conversation still has to wait its turn. Here’s how that constraint shaped djob.</p>
 
     </div>
     
@@ -293,10 +291,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-140a3f1098e7e432efb6d08bc39facda">
   <div class="journal-entry-copy">
-    <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/durable-distributed-jobs.html"><span>Durable distributed jobs and the design of djob</span></a></h3>
+    <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/durable-distributed-jobs.html"><span>The worker crashed. Did the command execute?</span></a></h3>
     
     <div class="journal-excerpt">
-      <p>Comparing Temporal, Dapr, two HTTP job schedulers and djob through research-based criteria, then following a gateway job through execution, uncertainty and recovery.</p>
+      <p>A gateway may have acted on a command before its worker lost the reply. I compare how durable job systems handle recovery and when djob can safely retry.</p>
 
     </div>
     
@@ -369,10 +367,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-7f63bd7236c4cae20f22bee5ec4333c1">
   <div class="journal-entry-copy">
-    <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/keeping-current-data-useful.html"><span>Keeping current data useful</span></a></h3>
+    <h3><a class="journal-entry-link" href="https://sekaiser.github.io/notes/keeping-current-data-useful.html"><span>How current are the readings on your dashboard?</span></a></h3>
     
     <div class="journal-excerpt">
-      <p>A reading path through current-state caches, overload and read visibility, starting with what people need from the data.</p>
+      <p>A fast dashboard can show old readings. Follow a device update through a cache, an overloaded pipeline and a write that readers can’t see yet.</p>
 
     </div>
     

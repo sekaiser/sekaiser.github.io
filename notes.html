@@ -13,7 +13,7 @@
 <script defer src="https://sekaiser.github.io/static/js/reading.js?v=13c98644d481d0ab"></script>
 <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/portfolio.css?v=93b49fcc9f1559e9">
 
-  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=bb466751a39b8182">
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=803e73bfb2d0ba90">
   <script src="https://sekaiser.github.io/static/js/main.js?v=7ffe88eb20e1b177"></script>
 
   
@@ -95,7 +95,7 @@
 <nav class="journal-guides" aria-labelledby="occ-5791017fa9758efee43ab4daff5ccbc6-title" id="occ-5791017fa9758efee43ab4daff5ccbc6">
   <h2 id="occ-5791017fa9758efee43ab4daff5ccbc6-title">Start here</h2>
   <p>Guides through connected notes.</p>
-  <ul><li><a href="https://sekaiser.github.io/notes/from-a-service-change-to-a-shared-release.html">From a service change to a shared release</a></li><li><a href="https://sekaiser.github.io/notes/keeping-current-data-useful.html">Keeping current data useful</a></li><li><a href="https://sekaiser.github.io/notes/publishing-from-org.html">Publishing from Org</a></li></ul>
+  <ul><li><a href="https://sekaiser.github.io/notes/from-a-service-change-to-a-shared-release.html">From a service change to a shared release</a></li><li><a href="https://sekaiser.github.io/notes/keeping-current-data-useful.html">How current are the readings on your dashboard?</a></li><li><a href="https://sekaiser.github.io/notes/publishing-from-org.html">Publishing from Org</a></li></ul>
 </nav>
 
 
@@ -186,7 +186,7 @@
     <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/what-it-means-to-own-a-system.html"><span>What it means to own a system</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>I spent a year turning an idea into a working system. AI helped me test its guarantees, and months of durability experiments changed how I think about owning it.</p>
+      <p>I spent a year building a system with AI assistance. When less CPU work barely improved durable throughput, I had to rethink what it meant to stand behind the result.</p>
 
     </div>
     
@@ -216,10 +216,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-11d0d1c6cff9bdae95cb3883a2222d74">
   <div class="journal-entry-copy">
-    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html"><span>The design decisions behind djob</span></a></h2>
+    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html"><span>Designing a distributed scheduler for devices that must take turns</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>The reasoning behind djob's replicated coordination, independent workers, shared-resource reservations and release selection, with a worked capacity model and explicit recovery costs.</p>
+      <p>More workers can talk to more gateways at once. On a shared bus, each conversation still has to wait its turn. Here’s how that constraint shaped djob.</p>
 
     </div>
     
@@ -284,10 +284,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-92d1c766225cc540a1b68183d83e4e6b">
   <div class="journal-entry-copy">
-    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/durable-distributed-jobs.html"><span>Durable distributed jobs and the design of djob</span></a></h2>
+    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/durable-distributed-jobs.html"><span>The worker crashed. Did the command execute?</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>Comparing Temporal, Dapr, two HTTP job schedulers and djob through research-based criteria, then following a gateway job through execution, uncertainty and recovery.</p>
+      <p>A gateway may have acted on a command before its worker lost the reply. I compare how durable job systems handle recovery and when djob can safely retry.</p>
 
     </div>
     
@@ -360,10 +360,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-ae6f3d4aefacd99738895af380e4cb4f">
   <div class="journal-entry-copy">
-    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/keeping-current-data-useful.html"><span>Keeping current data useful</span></a></h2>
+    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/keeping-current-data-useful.html"><span>How current are the readings on your dashboard?</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>A reading path through current-state caches, overload and read visibility, starting with what people need from the data.</p>
+      <p>A fast dashboard can show old readings. Follow a device update through a cache, an overloaded pipeline and a write that readers can’t see yet.</p>
 
     </div>
     
@@ -747,10 +747,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-f6d5aa18d67949fd3e9427c23811b05b">
   <div class="journal-entry-copy">
-    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/from-time-series-to-state.html"><span>From Time-Series to State: Designing a Cache for Periodic Device Telemetry</span></a></h2>
+    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/from-time-series-to-state.html"><span>Why a table of device readings took up to a minute to load</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>Serving current device readings without reconstructing them from history, while keeping the age of each observation visible.</p>
+      <p>Opening the table meant rebuilding the latest readings from history. I explore what we could prepare as readings arrive and how to show the age of each value.</p>
 
     </div>
     

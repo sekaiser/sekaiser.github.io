@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="alternate" type="application/rss+xml" title="Durable distributed jobs and the design of djob — RSS" href="https://sekaiser.github.io/rss.xml">
+  <link rel="alternate" type="application/rss+xml" title="The worker crashed. Did the command execute? — RSS" href="https://sekaiser.github.io/rss.xml">
   <link rel="icon" href="https://sekaiser.github.io/static/favicon.svg?v=d722fec0e0cca8eb" type="image/svg+xml">
   <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/vendor.css?v=cf6814bed6634e0a" type="text/css" media="screen" />
   <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/notebook.css?v=907812ef7ea64298">
@@ -17,7 +17,7 @@
 
   
 
-  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=bb466751a39b8182">
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=803e73bfb2d0ba90">
   <script src="https://sekaiser.github.io/static/js/main.js?v=7ffe88eb20e1b177"></script>
 
   
@@ -30,10 +30,10 @@
   
   
 
-<title>Durable distributed jobs and the design of djob | Sebastian Kaiser</title>
-<meta name="description" content="Comparing Temporal, Dapr, two HTTP job schedulers and djob through research-based criteria, then following a gateway job through execution, uncertainty and recovery.">
-<meta property="og:title" content="Durable distributed jobs and the design of djob | Sebastian Kaiser">
-<meta property="og:description" content="Comparing Temporal, Dapr, two HTTP job schedulers and djob through research-based criteria, then following a gateway job through execution, uncertainty and recovery.">
+<title>The worker crashed. Did the command execute? | Sebastian Kaiser</title>
+<meta name="description" content="A gateway may have acted on a command before its worker lost the reply. I compare how durable job systems handle recovery and when djob can safely retry.">
+<meta property="og:title" content="The worker crashed. Did the command execute? | Sebastian Kaiser">
+<meta property="og:description" content="A gateway may have acted on a command before its worker lost the reply. I compare how durable job systems handle recovery and when djob can safely retry.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sebastian Kaiser — engineering notebook">
 
@@ -102,7 +102,7 @@
       <div class="study-title">
         <h1>
   
-    Durable distributed jobs and the design of <a href="https://github.com/duravela/djob" target="_blank" rel="noopener noreferrer">djob</a>
+    The worker crashed. Did the command execute?
   
 </h1>
         <nav class="study-topics" aria-label="Article topics">
@@ -153,10 +153,10 @@
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM7.119 20.452H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0Z"/>
     </svg>
   </a>
-    <a class="article-share-link" href="https://x.com/intent/tweet?url=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fdurable%2Ddistributed%2Djobs%2Ehtml&amp;text=Durable%20distributed%20jobs%20and%20the%20design%20of%20djob" target="_blank" rel="noopener noreferrer" title="Share on X" aria-label="Share on X (opens in a new tab)">
+    <a class="article-share-link" href="https://x.com/intent/tweet?url=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fdurable%2Ddistributed%2Djobs%2Ehtml&amp;text=The%20worker%20crashed%2E%20Did%20the%20command%20execute%3F" target="_blank" rel="noopener noreferrer" title="Share on X" aria-label="Share on X (opens in a new tab)">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
     </a>
-    <a class="article-share-link" href="mailto:?subject=Durable%20distributed%20jobs%20and%20the%20design%20of%20djob&amp;body=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fdurable%2Ddistributed%2Djobs%2Ehtml" title="Share by email" aria-label="Share by email">
+    <a class="article-share-link" href="mailto:?subject=The%20worker%20crashed%2E%20Did%20the%20command%20execute%3F&amp;body=https%3A%2F%2Fsekaiser%2Egithub%2Eio%2Fnotes%2Fdurable%2Ddistributed%2Djobs%2Ehtml" title="Share by email" aria-label="Share by email">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx=".5"/><path d="m3 5 9 8 9-8M3 19l6-6m12 6-6-6"/></svg>
     </a>
     <button class="article-share-link article-copy-link" type="button" hidden title="Copy link" aria-label="Copy article link">
@@ -183,8 +183,8 @@
 <div class="abstract">
 <p>A worker sends a command to a gateway. The gateway executes it. Before the worker records the response, its process disappears. What should the replacement worker do?</p>
 <p>Retrying might repeat the command. Moving on might leave the job unfinished. Keeping the job in a database preserves what the system knows, but cannot recover a response nobody recorded.</p>
-<p>I have had to answer these questions while building <a href="https://github.com/duravela/djob" target="_blank" rel="noopener">djob</a>, a Go engine for durable distributed jobs. Its architecture keeps recorded progress connected to permission to use a shared target.</p>
-<p>If you are choosing between scheduled HTTP delivery, a durable workflow and a conversation with a shared device, this article examines how much recovery each approach carries for you. I use a research-based vocabulary to compare <a href="https://github.com/duravela/djob" target="_blank" rel="noopener">djob</a> with Temporal, Dapr and two smaller HTTP schedulers, then follow one gateway job through a lost result and the decisions needed to continue safely.</p>
+<p>Before I let another worker try again, I need to know whether the gateway can confirm the outcome or safely handle a repeated command. Without that evidence, the outcome has to stay open.</p>
+<p>I compare scheduled HTTP delivery, Temporal and Dapr with <a href="https://github.com/duravela/djob" target="_blank" rel="noopener">djob</a>, the Go engine I’m building for durable distributed jobs. Then I follow one gateway job through a lost result and the decisions needed to continue safely.</p>
 <p>I maintain <a href="https://github.com/duravela/djob" target="_blank" rel="noopener">djob</a>, which remains a public preview.</p>
 </div>
 <div class="ox-hugo-toc toc">
@@ -437,8 +437,8 @@
     
     
     <li class="backlink-source">
-      <a class="backlink-title" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html#bln-ref-1">The design decisions behind djob</a>
-      <blockquote>My previous article compared approaches to durable jobs. My preferred design separates device communication from durable coordination. Independent workers handle the communication; replicated controllers record ownership and accepted results.</blockquote>
+      <a class="backlink-title" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html#bln-ref-1">Designing a distributed scheduler for devices that must take turns</a>
+      <blockquote>My previous article compared approaches to durable jobs. I wanted workers on different buses to make progress independently. On the same bus, a worker needs exclusive access for the whole conversation, including the waits between messages. In djob, replicated controllers record w</blockquote>
       
     </li>
     

@@ -17,7 +17,7 @@
 
   
 
-  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=bb466751a39b8182">
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=803e73bfb2d0ba90">
   <script src="https://sekaiser.github.io/static/js/main.js?v=7ffe88eb20e1b177"></script>
 
   
@@ -226,7 +226,7 @@ from other devices cannot repair.</p>
 <!--endtoc-->
 </div>
 <h2><a href="#when-a-consumer-cannot-keep-up" aria-hidden="true" class="anchor" id="when-a-consumer-cannot-keep-up"></a><span class="section-num">1</span> When a consumer cannot keep up</h2>
-<p>In <span id="bln-ref-1" class="document-reference"><a href="https://sekaiser.github.io/notes/from-time-series-to-state.html">From Time-Series to State</a></span>, I described keeping the latest known device
+<p>In <span id="bln-ref-1" class="document-reference"><a href="https://sekaiser.github.io/notes/from-time-series-to-state.html">my earlier article about the slow table</a></span>, I described keeping the latest known device
 readings in a cache so that queries would not have to reconstruct them from
 history. That moves work from readers to the ingestion path. Now a processor
 that already enriches and publishes events also has to maintain the cache.</p>
@@ -563,7 +563,7 @@ promise eventual consistency.</p>
     
     
     <li class="backlink-source">
-      <a class="backlink-title" href="https://sekaiser.github.io/notes/keeping-current-data-useful.html#bln-ref-2">Keeping current data useful</a>
+      <a class="backlink-title" href="https://sekaiser.github.io/notes/keeping-current-data-useful.html#bln-ref-2">How current are the readings on your dashboard?</a>
       <blockquote>Maintaining that view creates work on the ingestion path. Backpressure in a Telemetry Pipeline examines a bounded cache-update branch that can replace or discard pending work while required publication continues.</blockquote>
       
     </li>

@@ -13,7 +13,7 @@
 <script defer src="https://sekaiser.github.io/static/js/reading.js?v=13c98644d481d0ab"></script>
 <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/portfolio.css?v=93b49fcc9f1559e9">
 
-  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=bb466751a39b8182">
+  <link rel="stylesheet" href="https://sekaiser.github.io/assets/css/project.css?v=803e73bfb2d0ba90">
   <script src="https://sekaiser.github.io/static/js/main.js?v=7ffe88eb20e1b177"></script>
 
   
@@ -95,10 +95,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-9d48bd49765c6ba0ca803a2f61c50774">
   <div class="journal-entry-copy">
-    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html"><span>The design decisions behind djob</span></a></h2>
+    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/design-decisions-behind-djob.html"><span>Designing a distributed scheduler for devices that must take turns</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>The reasoning behind djob&#x27;s replicated coordination, independent workers, shared-resource reservations and release selection, with a worked capacity model and explicit recovery costs.</p>
+      <p>More workers can talk to more gateways at once. On a shared bus, each conversation still has to wait its turn. Here’s how that constraint shaped djob.</p>
     </div>
     
     
@@ -233,10 +233,10 @@
 
 <article class="journal-entry journal-entry--illustrated" id="occ-0edb26ef894d82cc0bf9e7158c96a27b">
   <div class="journal-entry-copy">
-    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/durable-distributed-jobs.html"><span>Durable distributed jobs and the design of djob</span></a></h2>
+    <h2><a class="journal-entry-link" href="https://sekaiser.github.io/notes/durable-distributed-jobs.html"><span>The worker crashed. Did the command execute?</span></a></h2>
     
     <div class="journal-excerpt">
-      <p>Comparing Temporal, Dapr, two HTTP job schedulers and djob through research-based criteria, then following a gateway job through execution, uncertainty and recovery.</p>
+      <p>A gateway may have acted on a command before its worker lost the reply. I compare how durable job systems handle recovery and when djob can safely retry.</p>
     </div>
     
     
